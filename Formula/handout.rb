@@ -1,8 +1,8 @@
 class Handout < Formula
   desc "Publish files, folders, and dev servers at a link on your own domain"
   homepage "https://github.com/consolelabs/handout"
-  url "https://github.com/consolelabs/handout/archive/refs/tags/v0.10.0.tar.gz"
-  sha256 "11ad58f2d715e2fc8e291716cd7b1d158252a9d05dda4f99d9343c5caf93d94b"
+  url "https://github.com/consolelabs/handout/archive/refs/tags/v0.11.0.tar.gz"
+  sha256 "02f6f89cd3409c452bf4e8d253e4827d4f4c1854f2b9d31f388699ebc0008278"
   license "MIT"
   head "https://github.com/consolelabs/handout.git", branch: "main"
 
