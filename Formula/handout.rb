@@ -25,8 +25,8 @@ class Handout < Formula
         including a login service that keeps your links up.
         The share command still works: it is the same program.
 
-      Menu bar app: brew install --cask consolelabs/tap/handout-bar
-        Installs Handout Bar, a menu bar app that shows your links and status.
+      Menu bar app: brew install --cask consolelabs/tap/handout
+        Installs Handout, a menu bar app that shows shares and status.
 
       Optional: brew install pandoc gh
         pandoc renders handed-out markdown to HTML; gh warns when a
