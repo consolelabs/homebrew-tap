@@ -1,25 +1,25 @@
 class Runnerpool < Formula
   desc "Ephemeral multi-node, multi-OS GitHub Actions CI runner pool"
   homepage "https://github.com/consolelabs/runnerpool"
-  version "0.8.2"
+  version "0.8.3"
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.2/runnerpool_0.8.2_darwin_arm64.tar.gz"
-      sha256 "fd93a07e0448807c4c48a21818e70cef19db12124cfd24614975badaa653e449"
+      url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.3/runnerpool_0.8.3_darwin_arm64.tar.gz"
+      sha256 "d7dd37bbb9f98dbb6b11ed4adda640f5245f38ed9a0741fc940c2f88280eba85"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.2/runnerpool_0.8.2_linux_amd64.tar.gz"
-      sha256 "12e396dc5b82d8e5c65cfbcfc7e05cb96f90db82af482a09f17bf0c3ef0b2c4f"
+      url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.3/runnerpool_0.8.3_linux_amd64.tar.gz"
+      sha256 "2ba85d4cbd6d6d0dadf147c7400f96be99ad183f29d95b5b5677c7229eab7535"
     end
 
     on_arm do
-      url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.2/runnerpool_0.8.2_linux_arm64.tar.gz"
-      sha256 "0bd4922f96c709fb2e2465707058cbe3a7cdd820b07be1c1dae65a1c163bef70"
+      url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.3/runnerpool_0.8.3_linux_arm64.tar.gz"
+      sha256 "ead6fa6c19c82124a037d2a478e050efff09a13bd43e1ba1df580080a56f70c9"
     end
   end
 
