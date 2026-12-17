@@ -18,42 +18,161 @@ concurrency:
 # IPs hit the anonymous rate limit. The built-in read-only token lifts it.
 env:
   HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
-  cask:
-    # Explicit image, never *-latest.
-    runs-on: macos-26
-    timeout-minutes: 20
+  classify-changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      repokit_formula: ${{ steps.detect.outputs.repokit_formula }}
+      handout_formula: ${{ steps.detect.outputs.handout_formula }}
+      runnerpool_formula: ${{ steps.detect.outputs.runnerpool_formula }}
+      spacedown_cask: ${{ steps.detect.outputs.spacedown_cask }}
+      handout_cask: ${{ steps.detect.outputs.handout_cask }}
+      runnerpool_cask: ${{ steps.detect.outputs.runnerpool_cask }}
+      any_formula: ${{ steps.detect.outputs.any_formula }}
+      any_cask: ${{ steps.detect.outputs.any_cask }}
+      workflow: ${{ steps.detect.outputs.workflow }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Tap this checkout
-        run: brew tap consolelabs/tap "$GITHUB_WORKSPACE"
-      - name: Trust this tap
-        run: brew trust consolelabs/tap
-      - name: Audit
-        run: brew audit --cask --strict --online consolelabs/tap/spacedown
-      - name: Install
-        run: brew install --cask consolelabs/tap/spacedown
-      - name: Check the app
-        run: test -d /Applications/Spacedown.app && spctl -a -vv -t exec /Applications/Spacedown.app
+
+      - name: Check Ruby syntax on all formulas and casks
+        run: |
+          set -euo pipefail
+          for f in Formula/*.rb Casks/*.rb; do
+            [ -f "$f" ] || continue
+            ruby -c "$f"
+          done
+
+      - name: Classify changed files
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            FILES=$(git diff --name-only "$BASE_SHA"...HEAD)
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            FILES=$(git diff --name-only "$BEFORE_SHA"...HEAD)
+          else
+            FILES=$(git ls-files Formula Casks .github/workflows)
+          fi
+
+          has() { printf '%s\n' "$FILES" | grep -qx "$1"; }
+
+          repokit_formula=false
+          handout_formula=false
+          runnerpool_formula=false
+          spacedown_cask=false
+          handout_cask=false
+          runnerpool_cask=false
+          workflow=false
+
+          has 'Formula/repokit.rb' && repokit_formula=true
+          has 'Formula/handout.rb' && handout_formula=true
+          has 'Formula/runnerpool.rb' && runnerpool_formula=true
+          has 'Casks/spacedown.rb' && spacedown_cask=true
+          has 'Casks/handout.rb' && handout_cask=true
+          has 'Casks/runnerpool.rb' && runnerpool_cask=true
+          has '.github/workflows/ci.yml' && workflow=true
+
+          any_formula=false
+          if [ "$repokit_formula" = "true" ] || [ "$handout_formula" = "true" ] || [ "$runnerpool_formula" = "true" ] || [ "$workflow" = "true" ]; then
+            any_formula=true
+          fi
+
+          any_cask=false
+          if [ "$spacedown_cask" = "true" ] || [ "$handout_cask" = "true" ] || [ "$runnerpool_cask" = "true" ]; then
+            any_cask=true
+          fi
+
+          {
+            echo "repokit_formula=$repokit_formula"
+            echo "handout_formula=$handout_formula"
+            echo "runnerpool_formula=$runnerpool_formula"
+            echo "spacedown_cask=$spacedown_cask"
+            echo "handout_cask=$handout_cask"
+            echo "runnerpool_cask=$runnerpool_cask"
+            echo "any_formula=$any_formula"
+            echo "any_cask=$any_cask"
+            echo "workflow=$workflow"
+          } >> "$GITHUB_OUTPUT"
 
   formula:
-    # Explicit image, never *-latest.
-    runs-on: macos-26
+    needs: classify-changes
+    if: needs.classify-changes.outputs.any_formula == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Homebrew on Linux
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          echo "/home/linuxbrew/.linuxbrew/sbin" >> "$GITHUB_PATH"
+          brew --version
+
+      - name: Tap and trust this checkout
+        run: |
+          brew tap consolelabs/tap "$GITHUB_WORKSPACE"
+          brew trust consolelabs/tap
+
+      - name: Audit, install, and test repokit formula
+        if: needs.classify-changes.outputs.repokit_formula == 'true' || needs.classify-changes.outputs.workflow == 'true'
+        run: |
+          brew audit --strict --online consolelabs/tap/repokit
+          brew install consolelabs/tap/repokit
+          brew test consolelabs/tap/repokit
+
+      - name: Audit, install, and test runnerpool formula
+        if: needs.classify-changes.outputs.runnerpool_formula == 'true'
+        run: |
+          brew audit --strict --online consolelabs/tap/runnerpool
+          brew install consolelabs/tap/runnerpool
+          brew test consolelabs/tap/runnerpool
+
+      - name: Audit, install, and test handout formula
+        if: needs.classify-changes.outputs.handout_formula == 'true'
+        run: |
+          brew audit --strict --online consolelabs/tap/handout
+          brew install consolelabs/tap/handout
+          brew test consolelabs/tap/handout
+
+  cask:
+    needs: classify-changes
+    if: needs.classify-changes.outputs.any_cask == 'true'
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tap this checkout
-        run: brew tap consolelabs/tap "$GITHUB_WORKSPACE"
-      - name: Trust this tap
-        run: brew trust consolelabs/tap
-      - name: Audit
-        run: brew audit --strict --online consolelabs/tap/handout && brew audit --cask --strict --online consolelabs/tap/handout-bar
-      - name: Install
-        run: brew install consolelabs/tap/handout
-      - name: Test
-        run: brew test consolelabs/tap/handout
+
+      - name: Tap and trust this checkout
+        run: |
+          brew tap consolelabs/tap "$GITHUB_WORKSPACE"
+          brew trust consolelabs/tap
+
+      - name: Audit and install spacedown cask
+        if: needs.classify-changes.outputs.spacedown_cask == 'true'
+        run: |
+          brew audit --cask --strict --online consolelabs/tap/spacedown
+          brew install --cask consolelabs/tap/spacedown
+          test -d /Applications/Spacedown.app && spctl -a -vv -t exec /Applications/Spacedown.app
+
+      - name: Audit handout cask
+        if: needs.classify-changes.outputs.handout_cask == 'true'
+        run: brew audit --cask --strict --online consolelabs/tap/handout
+
+      - name: Audit runnerpool cask
+        if: needs.classify-changes.outputs.runnerpool_cask == 'true'
+        run: brew audit --cask --strict --online consolelabs/tap/runnerpool
