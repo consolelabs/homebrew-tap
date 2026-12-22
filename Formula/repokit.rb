@@ -1,30 +1,30 @@
 class Repokit < Formula
   desc "One repo-readiness check, one harness, one install command"
   homepage "https://github.com/consolelabs/releases"
-  version "0.14.0"
+  version "0.15.0"
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.14.0/repokit_0.14.0_darwin_arm64.tar.gz"
-      sha256 "2359b4e51d0d268ce8c79f65e270243f2918c2c01db4dd7f0a9a01dd613eb928"
+      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.15.0/repokit_0.15.0_darwin_arm64.tar.gz"
+      sha256 "8f9332923a9d42bd4c23272eb759ac7df29fef6692eb0fb10bdfee238a418cb4"
     end
 
     on_intel do
-      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.14.0/repokit_0.14.0_darwin_amd64.tar.gz"
-      sha256 "7fd0f7292456c49bbf9aa2b2384d2027b8c394d7e0a697803f9b24c93d896e8a"
+      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.15.0/repokit_0.15.0_darwin_amd64.tar.gz"
+      sha256 "dfcd08892094972c428f7a8ed98ac1d135704315a16a02d8ea065e5e5118b723"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.14.0/repokit_0.14.0_linux_arm64.tar.gz"
-      sha256 "144c734a6341c21f2e5435998c25511af2636bd2e3dd571a96de1909a007e61b"
+      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.15.0/repokit_0.15.0_linux_arm64.tar.gz"
+      sha256 "d9e8039417ddf902fa65bdc6d4ffcf020adb487afbf6ada05f3040a00b228a58"
     end
 
     on_intel do
-      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.14.0/repokit_0.14.0_linux_amd64.tar.gz"
-      sha256 "a1d8de09f464b0589b6ed702fed4308e721ab37b2bdd059f1b1d8db41341eaae"
+      url "https://github.com/consolelabs/releases/releases/download/repokit-v0.15.0/repokit_0.15.0_linux_amd64.tar.gz"
+      sha256 "d4fbad5df41c99c4c1c85dd6e6d0a42401e0f77db801017b4220d70fcf93f84d"
     end
   end
 
