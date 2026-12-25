@@ -1,7 +1,6 @@
 class Runnerpool < Formula
   desc "Ephemeral multi-node, multi-OS GitHub Actions CI runner pool"
   homepage "https://github.com/consolelabs/runnerpool"
-  version "0.9.1"
   license :cannot_represent
 
   on_macos do
