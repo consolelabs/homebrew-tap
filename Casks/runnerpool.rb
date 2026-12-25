@@ -1,8 +1,8 @@
 cask "runnerpool" do
-  version "0.8.3"
-  sha256 "f9ce74c12d2b847b6abc65867c6364eeaae2944ee8f5cbe92bb655e7191dd939"
+  version "0.9.1"
+  sha256 "6e4b58898adefe2b0e3f89138bfef9b34750df0e6f133082ca3fc2c0ad5fd54e"
 
-  url "https://github.com/consolelabs/runnerpool/releases/download/v0.8.3/runnerpool_0.8.3_desktop_darwin_aarch64.dmg"
+  url "https://github.com/consolelabs/runnerpool/releases/download/v0.9.1/runnerpool_0.9.1_desktop_darwin_aarch64.dmg"
   name "Runnerpool"
   desc "Menu-bar app for the Runnerpool CI runner pool"
   homepage "https://runnerpool.dev"
