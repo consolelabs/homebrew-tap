@@ -15,6 +15,7 @@ brew install --cask consolelabs/tap/<cask>
 | Cask | What it does |
 |---|---|
 | [handout-bar](https://github.com/consolelabs/handout) | Handout Bar: the menu bar app for handout. |
+| [mini-host](https://github.com/consolelabs/minihost) | See and look after the machines and services at home. It also installs the command `minihost`. |
 | [spacedown](https://github.com/consolelabs/spacedown) | Quick Look preview for Markdown: press space on a `.md` file in Finder to read it rendered, math included. |
 
 Current Homebrew loads formulae and casks only from trusted taps: run `brew trust consolelabs/tap` once, or trust one name, for example `brew trust --cask consolelabs/tap/spacedown`.
