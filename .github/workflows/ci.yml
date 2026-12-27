@@ -29,6 +29,7 @@ jobs:
       handout_formula: ${{ steps.detect.outputs.handout_formula }}
       runnerpool_formula: ${{ steps.detect.outputs.runnerpool_formula }}
       spacedown_cask: ${{ steps.detect.outputs.spacedown_cask }}
+      mini_host_cask: ${{ steps.detect.outputs.mini_host_cask }}
       handout_cask: ${{ steps.detect.outputs.handout_cask }}
       runnerpool_cask: ${{ steps.detect.outputs.runnerpool_cask }}
       any_formula: ${{ steps.detect.outputs.any_formula }}
@@ -70,6 +71,7 @@ jobs:
           handout_formula=false
           runnerpool_formula=false
           spacedown_cask=false
+          mini_host_cask=false
           handout_cask=false
           runnerpool_cask=false
           workflow=false
@@ -78,6 +80,7 @@ jobs:
           has 'Formula/handout.rb' && handout_formula=true
           has 'Formula/runnerpool.rb' && runnerpool_formula=true
           has 'Casks/spacedown.rb' && spacedown_cask=true
+          has 'Casks/mini-host.rb' && mini_host_cask=true
           has 'Casks/handout.rb' && handout_cask=true
           has 'Casks/runnerpool.rb' && runnerpool_cask=true
           has '.github/workflows/ci.yml' && workflow=true
@@ -88,7 +91,7 @@ jobs:
           fi
 
           any_cask=false
-          if [ "$spacedown_cask" = "true" ] || [ "$handout_cask" = "true" ] || [ "$runnerpool_cask" = "true" ]; then
+          if [ "$spacedown_cask" = "true" ] || [ "$mini_host_cask" = "true" ] || [ "$handout_cask" = "true" ] || [ "$runnerpool_cask" = "true" ]; then
             any_cask=true
           fi
 
@@ -97,6 +100,7 @@ jobs:
             echo "handout_formula=$handout_formula"
             echo "runnerpool_formula=$runnerpool_formula"
             echo "spacedown_cask=$spacedown_cask"
+            echo "mini_host_cask=$mini_host_cask"
             echo "handout_cask=$handout_cask"
             echo "runnerpool_cask=$runnerpool_cask"
             echo "any_formula=$any_formula"
@@ -168,6 +172,14 @@ jobs:
           brew audit --cask --strict --online consolelabs/tap/spacedown
           brew install --cask consolelabs/tap/spacedown
           test -d /Applications/Spacedown.app && spctl -a -vv -t exec /Applications/Spacedown.app
+
+      - name: Audit and install mini-host cask
+        if: needs.classify-changes.outputs.mini_host_cask == 'true'
+        run: |
+          brew audit --cask --strict --online consolelabs/tap/mini-host
+          brew install --cask consolelabs/tap/mini-host
+          test -d "/Applications/Mini Host.app" && spctl -a -vv -t exec "/Applications/Mini Host.app"
+          minihost version
 
       - name: Audit handout cask
         if: needs.classify-changes.outputs.handout_cask == 'true'
