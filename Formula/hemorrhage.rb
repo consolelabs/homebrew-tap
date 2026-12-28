@@ -1,9 +1,8 @@
 class Hemorrhage < Formula
   desc "See what your Mac can lose, then lose it"
   homepage "https://hemorrhage.console.so/"
-  url "https://github.com/consolelabs/releases/releases/download/hemorrhage-v0.1.0/hemorrhage-macos-arm64.tar.gz"
-  version "0.1.0"
-  sha256 "8c95c55ee531027615186da7aac3a63b8dd9ed5a059ca3060a701965a65fb5da"
+  url "https://github.com/consolelabs/hemorrhage/releases/download/v0.1.1/hemorrhage-macos-arm64.tar.gz"
+  sha256 "dcf4bc2bbb90403c6a8fcae579e293b96e36817ee15f575ba83aae14650cacc2"
   license "GPL-3.0-only"
 
   depends_on arch: :arm64
