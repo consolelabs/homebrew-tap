@@ -1,6 +1,6 @@
 cask "spacedown" do
-  version "1.7.0"
-  sha256 "6ba5143f8c953d035dc0526dd590a329087ccf1cc022ab2c7ba595a5baffd5b3"
+  version "1.8.0"
+  sha256 "c28acfb20ac4241a39f4fc333b449e19894a415b56a435a71ccb053e715c7b40"
 
   url "https://github.com/consolelabs/spacedown/releases/download/v#{version}/Spacedown-#{version}-macos.zip"
   name "Spacedown"
